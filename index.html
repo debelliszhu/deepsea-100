@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>abyss-descent</title>
+<style>
+  /* 深海底色铺满整窗，游戏画面是居中的 9:16 竖屏盒（两侧留 #020A12） */
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #020A12; }
+  #sea-canvas {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    display: block;
+    background: #020A12;
+    aspect-ratio: 9 / 16;
+    width: min(100vw, 56.25vh);
+    height: min(100vh, 177.7778vw);
+    max-width: 100vw;
+    max-height: 100vh;
+    touch-action: none;
+    outline: none;
+  }
+
+  /* 无法加载游戏时的兜底说明（file:// 直开会命中这里，而不是一片黑屏） */
+  #boot-tip {
+    position: fixed; inset: 0; margin: auto;
+    max-width: 34rem; max-height: 100vh; overflow-y: auto;
+    padding: 2rem 1.6rem; box-sizing: border-box;
+    background: #071A26; color: #CFE9F5;
+    font: 15px/1.75 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    border-radius: 10px; border: 1px solid #12455C;
+  }
+  #boot-tip h1 { margin: 0 0 .4rem; font-size: 1.35rem; color: #F2FBFF; letter-spacing: .02em; }
+  #boot-tip .why { margin: 0 0 1.2rem; color: #8FB8CC; font-size: .92rem; }
+  #boot-tip .how { margin: 0 0 .5rem; color: #5FD3C4; font-weight: 600; }
+  #boot-tip ol { margin: 0 0 1.1rem; padding-left: 1.3rem; }
+  #boot-tip li { margin-bottom: .55rem; }
+  #boot-tip code {
+    background: #0D2E42; color: #BFF3EA; padding: .1em .4em;
+    border-radius: 4px; font-size: .9em; word-break: break-all;
+  }
+  #boot-tip .note { margin: 0; color: #6E97AB; font-size: .86rem; }
+  #boot-tip b { color: #FFD98A; }
+</style>
+</head>
+<body>
+
+<div id="boot-tip">
+  <h1>这个页面需要经由本地服务器打开</h1>
+  <p class="why">你现在是直接双击文件打开的，地址栏以 <code>file://</code> 开头。浏览器的安全策略不允许在这种协议下加载游戏模块，所以画面出不来。</p>
+  <p class="how">两种打开方式，任选一个：</p>
+  <ol>
+    <li>双击本目录下的 <b>打开预览.command</b>，它会自动起服务并打开浏览器。</li>
+    <li>打开「终端」，执行下面两行：<br />
+      <code>cd ~/WorkBuddy/小游戏/abyss</code><br />
+      <code>python3 -m http.server 8800</code><br />
+      然后在浏览器访问 <code>http://127.0.0.1:8800/</code></li>
+  </ol>
+  <p class="note">以后把整个目录传到你的独立站（http/https）上，正常访问域名即可，不会再遇到这个问题。</p>
+</div>
+
+<script type="module" src="./game.js"></script>
+<script>
+  /* 模块图加载成功后 canvas 才会出现在 DOM 里；出现即撤掉兜底说明。
+     反之（file:// 被拦、或脚本报错）说明会一直留在页面上，代替一片黑屏。 */
+  (function () {
+    var tries = 0;
+    var timer = setInterval(function () {
+      var tip = document.getElementById('boot-tip');
+      if (!tip) { clearInterval(timer); return; }
+      if (document.querySelector('canvas')) {
+        tip.remove();
+        clearInterval(timer);
+      } else if (++tries > 120) {   /* 6 秒还没出画布就不再等了 */
+        clearInterval(timer);
+      }
+    }, 50);
+  })();
+</script>
+
+</body>
+</html>
